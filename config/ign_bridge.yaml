@@ -1,0 +1,65 @@
+# ============================================================
+# solucion_robot — ros_gz_bridge (Ignition Fortress <-> ROS 2)
+# Uso: parameter_bridge con config_file:=ign_bridge.yaml
+# Sintaxis: ros_type_name / gz_type_name / direction
+#   GZ_TO_ROS   : Ignition -> ROS 2
+#   ROS_TO_GZ   : ROS 2 -> Ignition
+#   BIDIRECTIONAL
+# ============================================================
+
+# ---- Comando de velocidad: ROS 2 -> Ignition ----
+- ros_topic_name: "cmd_vel"
+  gz_topic_name: "cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# ---- Odometría: Ignition -> ROS 2 ----
+- ros_topic_name: "odom"
+  gz_topic_name: "odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# ---- TF: Ignition -> ROS 2 ----
+- ros_topic_name: "tf"
+  gz_topic_name: "tf"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# ---- Estado de joints: Ignition -> ROS 2 ----
+- ros_topic_name: "joint_states"
+  gz_topic_name: "joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# ---- IMU MPU6050: Ignition -> ROS 2 ----
+- ros_topic_name: "imu/data"
+  gz_topic_name: "imu/data"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# ---- Sensor Sharp (LaserScan): Ignition -> ROS 2 ----
+# Se publica como LaserScan de 1 haz; un nodo lo reexpone como Range.
+- ros_topic_name: "sharp/scan"
+  gz_topic_name: "sharp/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# ---- Servo del marcador: ROS 2 -> Ignition ----
+- ros_topic_name: "pen_position"
+  gz_topic_name: "pen_position"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+# ---- Reloj de simulación: Ignition -> ROS 2 ----
+- ros_topic_name: "clock"
+  gz_topic_name: "clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS

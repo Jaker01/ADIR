@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     solucion_robot — Propiedades y constantes globales
+     Valores extraídos del modelo real de SolidWorks (LineTurtle).
+     ============================================================ -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Parámetros de odometría / diff drive ===== -->
+  <!-- Separación entre ruedas (centro a centro). Medido del URDF:
+       RI_joint y = 0.049594 ; RD_joint y = -0.049606  => 0.0992 m -->
+  <xacro:property name="wheel_separation" value="0.0992"/>
+
+  <!-- Radio efectivo de la rueda N20 (ajusta tras calibrar con encoders).
+       Valor típico de rueda de tracción minirobot ~32.5 mm de radio. -->
+  <xacro:property name="wheel_radius" value="0.0325"/>
+
+  <!-- Resolución de encoders de cuadratura (ticks por revolución de la
+       rueda, ya incluyendo reductora del motor N20 y conteo x4). -->
+  <xacro:property name="encoder_ticks_per_rev" value="1440"/>
+
+  <!-- ===== Límites de velocidad para el diff drive ===== -->
+  <xacro:property name="max_wheel_torque" value="1.0"/>
+  <xacro:property name="max_wheel_accel" value="2.0"/>
+
+  <!-- ===== Servo del marcador (brazo_joint) =====
+       Límites tomados del URDF real (revolute): 6.0388 .. 6.2797 rad.
+       pen_up   = posición arriba (no dibuja)
+       pen_down = posición abajo (dibuja) -->
+  <xacro:property name="pen_up_angle"   value="6.0388"/>
+  <xacro:property name="pen_down_angle" value="6.2797"/>
+
+  <!-- ===== Material visual helper ===== -->
+  <material name="grey">
+    <color rgba="0.25 0.25 0.25 1.0"/>
+  </material>
+  <material name="blue">
+    <color rgba="0.2 0.2 0.8 1.0"/>
+  </material>
+  <material name="white">
+    <color rgba="1.0 1.0 1.0 1.0"/>
+  </material>
+  <material name="red">
+    <color rgba="0.8 0.1 0.1 1.0"/>
+  </material>
+
+</robot>

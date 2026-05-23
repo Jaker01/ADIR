@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>solucion_robot</name>
+  <version>1.0.0</version>
+  <description>
+    Robot móvil diferencial autónomo de replanteo arquitectónico.
+    Dibuja planos SVG en el suelo con un marcador accionado por servo.
+    Soporta 3 modos: hardware real (ESP32/micro-ROS), RViz (cinemático)
+    y Gazebo Ignition Fortress (simulación con físicas).
+  </description>
+  <maintainer email="leonel@example.com">Leonel</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Runtime / mensajes -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+
+  <!-- Ignition Gazebo (Fortress) + bridge -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+
+  <!-- micro-ROS (hardware real) -->
+  <exec_depend>micro_ros_agent</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <!-- Permite que Gazebo encuentre las mallas del paquete -->
+    <gazebo_ros gazebo_model_path="${prefix}/.."/>
+  </export>
+</package>

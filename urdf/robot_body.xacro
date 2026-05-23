@@ -1,0 +1,226 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     solucion_robot — Cuerpo del robot (links + joints)
+     Basado en el export real de SolidWorks (LineTurtle).
+     Nombres respetados: base_link, RI_Link, RD_Link, RL_Link,
+     brazo_Link y joints RI_joint, RD_joint, RL_joint, brazo_joint.
+     Se añaden frames virtuales: base_footprint, imu_link,
+     sharp_link y pen_tip.
+     ============================================================ -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ========================================================
+       base_footprint: frame en el suelo, raíz de la odometría.
+       Es buena práctica que la odometría se publique respecto a
+       este frame (proyección de base_link sobre el piso).
+       ======================================================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <!-- Eleva el chasis hasta el eje de las ruedas -->
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ======================= CHASIS ========================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.000900 0.001221 0.025201" rpy="0 0 0"/>
+      <mass value="0.127386"/>
+      <inertia ixx="0.000103981" ixy="6.0149e-07"  ixz="2.56229e-06"
+               iyy="0.000171879" iyz="-5.4908e-07"
+               izz="0.000229084"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/base_link.STL"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/base_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- =================== RUEDA IZQUIERDA ===================== -->
+  <link name="RI_Link">
+    <inertial>
+      <origin xyz="-1.39e-05 0 -0.005252" rpy="0 0 0"/>
+      <mass value="0.0028314"/>
+      <inertia ixx="2.4339e-07" ixy="0" ixz="2.5409e-11"
+               iyy="2.4332e-07" iyz="0" izz="4.6686e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RI_Link.STL"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RI_Link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="RI_joint" type="continuous">
+    <origin xyz="-0.022521 0.049594 0.007669" rpy="-1.5708 0 0"/>
+    <parent link="base_link"/>
+    <child  link="RI_Link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="${max_wheel_torque}" velocity="100"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ==================== RUEDA DERECHA ===================== -->
+  <link name="RD_Link">
+    <inertial>
+      <origin xyz="1.39e-05 0 0.005252" rpy="0 0 0"/>
+      <mass value="0.0028314"/>
+      <inertia ixx="2.4339e-07" ixy="0" ixz="2.5409e-11"
+               iyy="2.4332e-07" iyz="0" izz="4.6686e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RD_Link.STL"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RD_Link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="RD_joint" type="continuous">
+    <origin xyz="-0.022514 -0.049606 0.007669" rpy="-1.5708 0 0"/>
+    <parent link="base_link"/>
+    <child  link="RD_Link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="${max_wheel_torque}" velocity="100"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ============= RUEDA LOCA / CASTER (RL) ================= -->
+  <link name="RL_Link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.000421"/>
+      <inertia ixx="3.6426e-09" ixy="0" ixz="0"
+               iyy="3.6426e-09" iyz="0" izz="3.6426e-09"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RL_Link.STL"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/RL_Link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="RL_joint" type="continuous">
+    <origin xyz="0.035084 0 -0.0049967" rpy="-1.5708 0 0"/>
+    <parent link="base_link"/>
+    <child  link="RL_Link"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="${max_wheel_torque}" velocity="100"/>
+    <dynamics damping="0.01" friction="0.0"/>
+  </joint>
+
+  <!-- ============ BRAZO DEL MARCADOR (SERVO) =============== -->
+  <link name="brazo_Link">
+    <inertial>
+      <origin xyz="0.031154 0.000191 -0.001448" rpy="0 0 0"/>
+      <mass value="0.0038706"/>
+      <inertia ixx="2.3702e-07" ixy="2.769e-10" ixz="4.921e-10"
+               iyy="2.8341e-07" iyz="-2.689e-11" izz="1.0409e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/brazo_Link.STL"/>
+      </geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:///home/juanes/ros2_ws/src/solucion_robot/meshes/brazo_Link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="brazo_joint" type="revolute">
+    <origin xyz="0.034472 -0.0014191 0.014903" rpy="-1.5708 -0.12312 0"/>
+    <parent link="base_link"/>
+    <child  link="brazo_Link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${pen_up_angle}" upper="${pen_down_angle}"
+           effort="${max_wheel_torque}" velocity="5.0"/>
+    <dynamics damping="0.1" friction="0.1"/>
+  </joint>
+
+  <!-- ========= PUNTA DEL MARCADOR (frame virtual) ==========
+       Útil para el nodo de dibujo: la traza se marca aquí.
+       Ajusta el offset xyz a la posición real de la punta del
+       Sharpie respecto al brazo. -->
+  <link name="pen_tip"/>
+  <joint name="pen_tip_joint" type="fixed">
+    <parent link="brazo_Link"/>
+    <child  link="pen_tip"/>
+    <origin xyz="0.06 0 -0.01" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================= IMU MPU6050 ========================= -->
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.02 0.016 0.003"/></geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="imu_link"/>
+    <!-- Centrada sobre el chasis. Ajusta a tu montaje físico. -->
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============ SENSOR SHARP GP2Y0E03 (I2C) ============== -->
+  <link name="sharp_link">
+    <inertial>
+      <mass value="0.002"/>
+      <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.015 0.01 0.008"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="sharp_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="sharp_link"/>
+    <!-- Mirando hacia adelante (+X). Ajusta a tu montaje. -->
+    <origin xyz="0.05 0 0.02" rpy="0 0 0"/>
+  </joint>
+
+</robot>

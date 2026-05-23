@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     solucion_robot — Plugins de IGNITION GAZEBO FORTRESS
+     (ROS 2 Humble). Los topics son nativos de Ignition y se
+     conectan a ROS 2 mediante ros_gz_bridge (parameter_bridge),
+     ver config/ign_bridge.yaml y el launch de gazebo.
+
+     Plugins incluidos:
+       - DiffDrive            -> topic cmd_vel, publica odom + tf
+       - JointStatePublisher  -> joint_states (ruedas + brazo)
+       - PosePublisher        (opcional)
+       - Imu sensor           -> imu/data
+       - Sensor de distancia  -> sharp/range (gpu_ray, 1 haz)
+     ============================================================ -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- =====================================================
+       1) DIFFERENTIAL DRIVE (Ignition)
+       Suscribe topic "cmd_vel" (gz.msgs.Twist) y publica
+       odometría + TF. El bridge lo expone a ROS 2.
+       ===================================================== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <left_joint>RI_joint</left_joint>
+      <right_joint>RD_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <max_linear_acceleration>${max_wheel_accel}</max_linear_acceleration>
+      <min_linear_acceleration>-${max_wheel_accel}</min_linear_acceleration>
+      <max_linear_velocity>0.5</max_linear_velocity>
+      <min_linear_velocity>-0.5</min_linear_velocity>
+    </plugin>
+  </gazebo>
+
+  <!-- =====================================================
+       2) JOINT STATE PUBLISHER (Ignition)
+       Publica el estado de las ruedas y del brazo del marcador.
+       ===================================================== -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <joint_name>RI_joint</joint_name>
+      <joint_name>RD_joint</joint_name>
+      <joint_name>RL_joint</joint_name>
+      <joint_name>brazo_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- =====================================================
+       3) JOINT POSITION CONTROLLER (servo del marcador)
+       Permite mover brazo_joint enviando un Double al topic
+       "pen_position". El bridge mapea /pen_state -> esto, o
+       puedes publicar el ángulo directamente.
+       ===================================================== -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>brazo_joint</joint_name>
+      <topic>pen_position</topic>
+      <p_gain>2.0</p_gain>
+      <i_gain>0.1</i_gain>
+      <d_gain>0.05</d_gain>
+    </plugin>
+  </gazebo>
+
+  <!-- =====================================================
+       4) IMU MPU6050 (Ignition)
+       Sensor nativo; se publica en topic "imu/data".
+       ===================================================== -->
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu/data</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><stddev>0.0002</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>0.0002</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>0.0002</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><stddev>0.017</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>0.017</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>0.017</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- =====================================================
+       5) SENSOR SHARP GP2Y0E03 (Ignition)
+       Simulado como gpu_lidar de 1 haz -> sensor_msgs/Range
+       tras el bridge. Rango real GP2Y0E03: 0.04 - 0.50 m.
+       ===================================================== -->
+  <gazebo reference="sharp_link">
+    <sensor name="sharp_gp2y0e03" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>20</update_rate>
+      <visualize>true</visualize>
+      <topic>sharp/scan</topic>
+      <gz_frame_id>sharp_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.04</min>
+          <max>0.50</max>
+          <resolution>0.001</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- =====================================================
+       6) Fricción de las ruedas de tracción
+       ===================================================== -->
+  <gazebo reference="RI_Link">
+    <mu1>1.5</mu1><mu2>1.5</mu2><kp>1000000</kp><kd>100</kd>
+  </gazebo>
+  <gazebo reference="RD_Link">
+    <mu1>1.5</mu1><mu2>1.5</mu2><kp>1000000</kp><kd>100</kd>
+  </gazebo>
+  <gazebo reference="RL_Link">
+    <mu1>0.0</mu1><mu2>0.0</mu2>
+  </gazebo>
+
+</robot>
