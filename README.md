@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # solucion_robot
 
 Robot móvil diferencial autónomo de **replanteo arquitectónico**: dibuja
